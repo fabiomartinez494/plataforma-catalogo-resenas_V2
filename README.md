@@ -9,6 +9,8 @@ Aplicación web desarrollada en **Python + Flask** con base de datos **SQLite** 
 
 * **Python 3.10 o superior** instalado en el sistema.
 * **Git** instalado (para clonar el repositorio y subir cambios).
+  * En Windows, puedes instalarlo desde PowerShell con `winget install --id Git.Git -e --source winget` o descargar el instalador oficial desde [git-scm.com/download/win](https://git-scm.com/download/win).
+  * Después de instalarlo, abre una terminal nueva y verifica con `git --version`.
 * **Visual Studio Code** con las siguientes extensiones recomendadas:
   * *Python* (Microsoft)
   * *SQLite Viewer* (Florian Klampfer) — permite abrir `catalogo.db` visualmente como una tabla para revisar registros sin escribir consultas.
