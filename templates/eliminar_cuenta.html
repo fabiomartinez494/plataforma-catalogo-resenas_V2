@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eliminar cuenta</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/preferences.css', v=2) }}">
+    <script src="{{ url_for('static', filename='js/preferences.js') }}" defer></script>
+    <style>
+        * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+        body { margin: 0; padding: 2rem 1rem; background: #f4f6f8; color: #1f2937; }
+        main { max-width: 560px; margin: 0 auto; }
+        section { margin-top: 1rem; padding: 1.75rem; background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; }
+        label { display: block; margin: 1rem 0 0.4rem; font-weight: 600; }
+        input { width: 100%; padding: 0.75rem; border: 1px solid #cbd5e1; border-radius: 8px; }
+        button { margin-top: 1.25rem; padding: 0.75rem 1rem; border: 0; border-radius: 8px; background: #b91c1c; color: #fff; font-weight: 700; cursor: pointer; }
+        a { color: #2563eb; }
+        .error { color: #991b1b; }
+    </style>
+</head>
+<body>
+    <main>
+        <a href="{{ url_for('perfil') }}">← Volver a mi perfil</a>
+        <section>
+            <h1>Eliminar cuenta</h1>
+            <p>Se eliminarán tus datos de perfil, foto y favoritos. Tus reseñas se conservarán con el autor “Usuario eliminado”.</p>
+            {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label for="contrasena_actual">Confirma tu contraseña actual</label>
+                <input id="contrasena_actual" name="contrasena_actual" type="password" autocomplete="current-password" required>
+                <button type="submit">Eliminar cuenta</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificar correo</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/preferences.css', v=2) }}">
+    <script src="{{ url_for('static', filename='js/preferences.js') }}" defer></script>
+    <style>
+        * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+        body { margin: 0; padding: 2rem 1rem; background: #f4f6f8; color: #1f2937; }
+        main { max-width: 480px; margin: 0 auto; }
+        section { margin-top: 1rem; padding: 1.75rem; background: #fff; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        button { margin-top: 1rem; padding: 0.7rem 1rem; border: 0; border-radius: 7px; background: #2563eb; color: #fff; font-weight: 700; cursor: pointer; }
+        a { color: #2563eb; }
+        .error { color: #991b1b; }
+    </style>
+</head>
+<body>
+    <main>
+        <a href="{{ url_for('login') }}">← Volver a iniciar sesión</a>
+        <section>
+            <h1>Verificar correo</h1>
+            {% if error %}
+                <p class="error" role="alert">{{ error }}</p>
+                <a href="{{ url_for('reenviar_verificacion') }}">Solicitar otro enlace</a>
+            {% else %}
+                <p>Confirma que tienes acceso a esta dirección de correo.</p>
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit">Verificar mi correo</button>
+                </form>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

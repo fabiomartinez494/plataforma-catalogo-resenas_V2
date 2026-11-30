@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elementos archivados - Catálogo</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/preferences.css', v=2) }}">
+    <script src="{{ url_for('static', filename='js/preferences.js') }}" defer></script>
+    <style>
+        body { margin: 0; padding: 2rem 1rem; background: #f4f6f8; color: #1f2937; font-family: system-ui, sans-serif; }
+        main { max-width: 900px; margin: auto; }
+        .panel { padding: 1.5rem; border: 1px solid #e5e7eb; border-radius: 12px; background: #fff; }
+        .item { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid #e5e7eb; }
+        .item:last-child { border-bottom: 0; }
+        .item p { margin: 0.3rem 0 0; color: #6b7280; }
+        button { padding: 0.55rem 0.8rem; border: 0; border-radius: 7px; background: #2563eb; color: #fff; font-weight: 650; cursor: pointer; }
+        .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+        .top a, .item a { color: #2563eb; }
+        .empty { color: #6b7280; padding: 1rem 0; }
+        @media (max-width: 600px) { .item { align-items: flex-start; flex-direction: column; } }
+    </style>
+</head>
+<body>
+    <main>
+        <div class="top">
+            <h1>Elementos archivados</h1>
+            <a href="{{ url_for('catalogo') }}">Volver al catálogo</a>
+        </div>
+        <section class="panel" aria-label="Administrar elementos archivados">
+            <p>{{ total_items }} elementos archivados. Sus reseñas y favoritos se conservan.</p>
+            {% for item in items %}
+                <article class="item">
+                    <div>
+                        <a href="{{ url_for('detalle_item', id_item=item['id_item']) }}">{{ item['titulo'] }}</a>
+                        <p>{{ item['categoria'] }}{% if item['fuente'] %} · {{ item['fuente'] }}{% endif %}{% if not item['activo'] %} · Fuente inactiva{% endif %}</p>
+                    </div>
+                    <form method="POST" action="{{ url_for('restaurar_item', id_item=item['id_item']) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit">Restaurar</button>
+                    </form>
+                </article>
+            {% else %}
+                <p class="empty">No hay elementos archivados.</p>
+            {% endfor %}
+        </section>
+        {% if total_pages > 1 %}
+            <nav aria-label="Paginación" style="display:flex;justify-content:center;gap:1rem;margin-top:1rem;">
+                {% if page > 1 %}<a href="{{ url_for('items_archivados', page=page - 1) }}">Anterior</a>{% endif %}
+                <span>Página {{ page }} de {{ total_pages }}</span>
+                {% if page < total_pages %}<a href="{{ url_for('items_archivados', page=page + 1) }}">Siguiente</a>{% endif %}
+            </nav>
+        {% endif %}
+    </main>
+</body>
+</html>

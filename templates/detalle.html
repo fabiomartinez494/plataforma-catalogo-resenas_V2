@@ -64,6 +64,8 @@
             background: #b91c1c;
         }
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/preferences.css', v=2) }}">
+    <script src="{{ url_for('static', filename='js/preferences.js') }}" defer></script>
 </head>
 <body>
     <div class="contenedor">
@@ -72,13 +74,18 @@
             <div class="estado-sesion">
                 {% if session.get('id_usuario') %}
                     Conectado como <strong>{{ session['nombre_usuario'] }}</strong>
-                    <a href="{{ url_for('logout') }}">(Cerrar sesión)</a>
+                    <form action="{{ url_for('logout') }}" method="POST" style="display:inline;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" style="border:0;background:transparent;color:#2563eb;font-weight:600;cursor:pointer;">(Cerrar sesión)</button>
+                    </form>
                 {% else %}
                     Modo visitante
                     <a href="{{ url_for('login') }}">Iniciar sesión</a>
                     <a href="{{ url_for('registro') }}">Crear cuenta</a>
-                    <a href="/simular-login">(Demo usuario)</a>
-                    <a href="/simular-admin">(Demo admin)</a>
+                    {% if config.get('APP_ENV') != 'production' %}
+                        <a href="/simular-login">(Demo usuario)</a>
+                        <a href="/simular-admin">(Demo admin)</a>
+                    {% endif %}
                 {% endif %}
             </div>
         </div>
@@ -89,8 +96,34 @@
                 <span class="badge">{{ item['categoria'] }}</span>
                 <h1>{{ item['titulo'] }}</h1>
                 <p>{{ item['descripcion'] }}</p>
+                {% if item['ubicacion'] %}
+                    <p>{{ item['ubicacion'] }}</p>
+                {% endif %}
+                {% if item['latitud'] is not none and item['longitud'] is not none %}
+                    <p>
+                        <a href="https://www.openstreetmap.org/?mlat={{ item['latitud'] }}&amp;mlon={{ item['longitud'] }}#map=17/{{ item['latitud'] }}/{{ item['longitud'] }}" target="_blank" rel="noopener noreferrer">
+                            Ver ubicación en OpenStreetMap
+                        </a>
+                    </p>
+                {% endif %}
+                {% if session.get('rol') == 'admin' %}
+                    {% if item['activo'] and not item['archivado'] %}
+                        <form action="{{ url_for('archivar_item', id_item=item['id_item']) }}" method="POST" style="margin-top: 0.85rem;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn-enviar">Archivar elemento</button>
+                        </form>
+                    {% elif item['archivado'] %}
+                        <form action="{{ url_for('restaurar_item', id_item=item['id_item']) }}" method="POST" style="margin-top: 0.85rem;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn-enviar">Restaurar elemento</button>
+                        </form>
+                    {% else %}
+                        <p style="margin-top: 0.85rem;">La fuente de datos mantiene este elemento inactivo.</p>
+                    {% endif %}
+                {% endif %}
                 {% if session.get('id_usuario') %}
                     <form action="{{ url_for('toggle_favorito', id_item=item['id_item']) }}" method="POST" style="margin-top: 0.85rem;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         {% if es_favorito %}
                             <button type="submit" style="background: #fef3c7; border: 1px solid #f59e0b; color: #b45309; padding: 0.45rem 0.9rem; border-radius: 6px; font-weight: 600; cursor: pointer;">
                                 ★ En favoritos (Quitar)
@@ -109,6 +142,7 @@
             <h2>Escribir una reseña</h2>
             {% if session.get('id_usuario') %}
                 <form action="/item/{{ item['id_item'] }}/resenar" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div class="form-grupo">
                         <label for="calificacion">Calificación (1 a 5 estrellas)</label>
                         <select id="calificacion" name="calificacion" required>
@@ -159,6 +193,7 @@
                                     method="POST"
                                     onsubmit="return confirm('¿Seguro que deseas eliminar esta reseña? Esta acción no se puede deshacer.');"
                                     style="margin: 0;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <button type="submit" class="btn-eliminar">
                                         {% if session.get('rol') == 'admin' and session.get('id_usuario') != resena['id_usuario'] %}
                                             Eliminar (Moderar)
@@ -178,6 +213,7 @@
                                         method="POST"
                                         onsubmit="return confirm('¿Deseas reportar esta reseña para revisión del administrador?');"
                                         style="margin: 0;">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                         <button type="submit" style="background: none; border: 1px solid #d97706; color: #b45309; padding: 0.25rem 0.6rem; border-radius: 5px; font-size: 0.85rem; cursor: pointer;">
                                             Reportar
                                         </button>
@@ -190,6 +226,7 @@
                             <form action="{{ url_for('descartar_reporte', id_item=item['id_item'], id_resena=resena['id_resena']) }}"
                                 method="POST"
                                 style="display: inline-block; margin-top: 0.4rem;">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                 <button type="submit" style="background: #f3f4f6; border: 1px solid #d1d5db; color: #374151; padding: 0.25rem 0.6rem; border-radius: 5px; font-size: 0.85rem; cursor: pointer;">
                                     Descartar reporte
                                 </button>

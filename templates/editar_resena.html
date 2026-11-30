@@ -21,12 +21,15 @@
         .btn-cancelar { color: #6b7280; text-decoration: none; font-size: 0.95rem; }
         .btn-cancelar:hover { text-decoration: underline; }
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/preferences.css', v=2) }}">
+    <script src="{{ url_for('static', filename='js/preferences.js') }}" defer></script>
 </head>
 <body>
     <div class="contenedor">
         <section class="seccion">
             <h2>Editar tu reseña</h2>
             <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="form-grupo">
                     <label for="calificacion">Calificación (1 a 5 estrellas)</label>
                     <select id="calificacion" name="calificacion" required>

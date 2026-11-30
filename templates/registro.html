@@ -19,6 +19,8 @@
         a { color: #2563eb; }
         .alterno { margin-top: 1rem; text-align: center; }
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/preferences.css', v=2) }}">
+    <script src="{{ url_for('static', filename='js/preferences.js') }}" defer></script>
 </head>
 <body>
     <main class="contenedor">
@@ -32,16 +34,18 @@
                 <p class="mensaje error" role="alert">{{ error }}</p>
             {% endif %}
             <form method="POST" action="{{ url_for('registro') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <label for="nombre">Nombre</label>
                 <input type="text" id="nombre" name="nombre" value="{{ nombre }}" required autofocus>
                 <label for="correo">Correo electrónico</label>
                 <input type="email" id="correo" name="correo" value="{{ correo }}" required>
                 <label for="contrasena">Contraseña</label>
-                <input type="password" id="contrasena" name="contrasena" minlength="6" required>
+                <input type="password" id="contrasena" name="contrasena" minlength="12" required>
                 <label for="confirmar_contrasena">Repite la contraseña</label>
-                <input type="password" id="confirmar_contrasena" name="confirmar_contrasena" minlength="6" required>
+                <input type="password" id="confirmar_contrasena" name="confirmar_contrasena" minlength="12" required>
                 <button type="submit">Crear cuenta</button>
             </form>
+            <p class="alterno">Deberás verificar tu correo antes de iniciar sesión.</p>
             <p class="alterno">¿Ya tienes cuenta? <a href="{{ url_for('login') }}">Inicia sesión</a></p>
         </section>
     </main>

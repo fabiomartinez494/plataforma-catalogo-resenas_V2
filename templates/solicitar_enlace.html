@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ titulo }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/preferences.css', v=2) }}">
+    <script src="{{ url_for('static', filename='js/preferences.js') }}" defer></script>
+    <style>
+        * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+        body { margin: 0; padding: 2rem 1rem; background: #f4f6f8; color: #1f2937; }
+        main { max-width: 480px; margin: 0 auto; }
+        section { margin-top: 1rem; padding: 1.75rem; background: #fff; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        label { display: block; margin: 1rem 0 0.4rem; font-weight: 600; }
+        input { width: 100%; padding: 0.7rem; border: 1px solid #cbd5e1; border-radius: 7px; }
+        button { margin-top: 1rem; padding: 0.7rem 1rem; border: 0; border-radius: 7px; background: #2563eb; color: #fff; font-weight: 700; cursor: pointer; }
+        a { color: #2563eb; }
+        .message { margin-top: 1rem; }
+    </style>
+</head>
+<body>
+    <main>
+        <a href="{{ url_for('login') }}">← Volver a iniciar sesión</a>
+        <section>
+            <h1>{{ titulo }}</h1>
+            <p>{{ descripcion }}</p>
+            {% if mensaje %}<p class="message" role="status">{{ mensaje }}</p>{% endif %}
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label for="correo">Correo electrónico</label>
+                <input id="correo" name="correo" type="email" value="{{ correo }}" autocomplete="email" required>
+                <button type="submit">{{ boton }}</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

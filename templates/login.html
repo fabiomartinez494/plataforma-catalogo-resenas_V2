@@ -19,6 +19,8 @@
         a { color: #2563eb; }
         .alterno { margin-top: 1rem; text-align: center; }
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/preferences.css', v=2) }}">
+    <script src="{{ url_for('static', filename='js/preferences.js') }}" defer></script>
 </head>
 <body>
     <main class="contenedor">
@@ -32,6 +34,7 @@
                 <p class="mensaje error" role="alert">{{ error }}</p>
             {% endif %}
             <form method="POST" action="{{ url_for('login') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <input type="hidden" name="next" value="{{ next }}">
                 <label for="correo">Correo electrónico</label>
                 <input type="email" id="correo" name="correo" value="{{ correo }}" required autofocus>
@@ -39,6 +42,10 @@
                 <input type="password" id="contrasena" name="contrasena" required>
                 <button type="submit">Entrar</button>
             </form>
+            <p class="alterno"><a href="{{ url_for('solicitar_recuperacion') }}">¿Olvidaste tu contraseña?</a></p>
+            {% if email_no_verificado %}
+                <p class="alterno"><a href="{{ url_for('reenviar_verificacion') }}">Reenviar verificación del correo</a></p>
+            {% endif %}
             <p class="alterno">¿No tienes cuenta? <a href="{{ url_for('registro') }}">Regístrate</a></p>
         </section>
     </main>

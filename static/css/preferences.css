@@ -1,0 +1,136 @@
+html[data-font-scale="large"] { font-size: 112.5%; }
+html[data-font-scale="larger"] { font-size: 125%; }
+
+html[data-reduce-motion="true"] *,
+html[data-reduce-motion="true"] *::before,
+html[data-reduce-motion="true"] *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+}
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+}
+
+html[data-theme="dark"] body {
+    color: #e5e7eb !important;
+    background: #0b1220 !important;
+}
+
+html[data-theme="dark"] section:not(.category-section):not(.settings-group),
+html[data-theme="dark"] .form-card,
+html[data-theme="dark"] .item-header,
+html[data-theme="dark"] .estado-sesion,
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .featured-section,
+html[data-theme="dark"] .account-panel,
+html[data-theme="dark"] .settings-dialog {
+    color: #e5e7eb !important;
+    background: #111827 !important;
+    border-color: #374151 !important;
+}
+
+html[data-theme="dark"] .category-section {
+    color: #e5e7eb;
+}
+
+html[data-theme="dark"] p:not(.error):not(.exito) {
+    color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] a {
+    color: #93c5fd !important;
+}
+
+html[data-theme="dark"] .btn-detalle,
+html[data-theme="dark"] .favorite-toggle,
+html[data-theme="dark"] button {
+    color: inherit;
+}
+
+html[data-theme="dark"] .btn-detalle,
+html[data-theme="dark"] .settings-save,
+html[data-theme="dark"] .btn-enviar {
+    color: #fff !important;
+}
+
+html[data-theme="dark"] input:not([type="checkbox"]),
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+    color: #e5e7eb !important;
+    background: #0b1220 !important;
+    border-color: #4b5563 !important;
+}
+
+html[data-theme="dark"] footer {
+    color: #cbd5e1 !important;
+}
+
+html[data-theme="light"][data-high-contrast="true"] body {
+    color: #000 !important;
+    background: #fff !important;
+}
+
+html[data-theme="light"][data-high-contrast="true"] section:not(.category-section):not(.settings-group),
+html[data-theme="light"][data-high-contrast="true"] .form-card,
+html[data-theme="light"][data-high-contrast="true"] .item-header,
+html[data-theme="light"][data-high-contrast="true"] .estado-sesion,
+html[data-theme="light"][data-high-contrast="true"] .card,
+html[data-theme="light"][data-high-contrast="true"] .featured-section,
+html[data-theme="light"][data-high-contrast="true"] .account-panel,
+html[data-theme="light"][data-high-contrast="true"] .settings-dialog {
+    color: #000 !important;
+    background: #fff !important;
+    border: 2px solid #111 !important;
+}
+
+html[data-theme="light"][data-high-contrast="true"] p:not(.error):not(.exito) {
+    color: #000 !important;
+}
+
+html[data-theme="light"][data-high-contrast="true"] a {
+    color: #0000a0 !important;
+}
+
+html[data-theme="light"][data-high-contrast="true"] input:not([type="checkbox"]),
+html[data-theme="light"][data-high-contrast="true"] select,
+html[data-theme="light"][data-high-contrast="true"] textarea {
+    color: #000 !important;
+    background: #fff !important;
+    border-color: #111 !important;
+}
+
+html[data-theme="dark"][data-high-contrast="true"] body {
+    color: #fff !important;
+    background: #000 !important;
+}
+
+html[data-theme="dark"][data-high-contrast="true"] section:not(.category-section):not(.settings-group),
+html[data-theme="dark"][data-high-contrast="true"] .form-card,
+html[data-theme="dark"][data-high-contrast="true"] .item-header,
+html[data-theme="dark"][data-high-contrast="true"] .estado-sesion,
+html[data-theme="dark"][data-high-contrast="true"] .card,
+html[data-theme="dark"][data-high-contrast="true"] .featured-section,
+html[data-theme="dark"][data-high-contrast="true"] .account-panel,
+html[data-theme="dark"][data-high-contrast="true"] .settings-dialog {
+    color: #fff !important;
+    background: #050505 !important;
+    border: 2px solid #fff !important;
+}
+
+html[data-theme="dark"][data-high-contrast="true"] p:not(.error):not(.exito) {
+    color: #fff !important;
+}
+
+html[data-theme="dark"][data-high-contrast="true"] a {
+    color: #7dd3fc !important;
+}
+
+html[data-theme="dark"][data-high-contrast="true"] input:not([type="checkbox"]),
+html[data-theme="dark"][data-high-contrast="true"] select,
+html[data-theme="dark"][data-high-contrast="true"] textarea {
+    color: #fff !important;
+    background: #000 !important;
+    border-color: #fff !important;
+}

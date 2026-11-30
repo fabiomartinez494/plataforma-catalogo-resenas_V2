@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restablecer contraseña</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/preferences.css', v=2) }}">
+    <script src="{{ url_for('static', filename='js/preferences.js') }}" defer></script>
+    <style>
+        * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+        body { margin: 0; padding: 2rem 1rem; background: #f4f6f8; color: #1f2937; }
+        main { max-width: 480px; margin: 0 auto; }
+        section { margin-top: 1rem; padding: 1.75rem; background: #fff; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        label { display: block; margin: 1rem 0 0.4rem; font-weight: 600; }
+        input { width: 100%; padding: 0.7rem; border: 1px solid #cbd5e1; border-radius: 7px; }
+        button { margin-top: 1rem; padding: 0.7rem 1rem; border: 0; border-radius: 7px; background: #2563eb; color: #fff; font-weight: 700; cursor: pointer; }
+        a { color: #2563eb; }
+        .error { color: #991b1b; }
+    </style>
+</head>
+<body>
+    <main>
+        <a href="{{ url_for('login') }}">← Volver a iniciar sesión</a>
+        <section>
+            <h1>Restablecer contraseña</h1>
+            {% if error %}
+                <p class="error" role="alert">{{ error }}</p>
+            {% else %}
+                <p>Elige una contraseña de al menos 12 caracteres.</p>
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <label for="contrasena_nueva">Nueva contraseña</label>
+                    <input id="contrasena_nueva" name="contrasena_nueva" type="password" minlength="12" autocomplete="new-password" required>
+                    <label for="confirmar_contrasena">Confirmar contraseña</label>
+                    <input id="confirmar_contrasena" name="confirmar_contrasena" type="password" minlength="12" autocomplete="new-password" required>
+                    <button type="submit">Guardar contraseña</button>
+                </form>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

@@ -4,11 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Agregar Ítem - Catálogo</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/preferences.css', v=2) }}">
+    <script src="{{ url_for('static', filename='js/preferences.js') }}" defer></script>
 </head>
 <body style="font-family: system-ui, sans-serif; background: #f4f6f8; color: #1f2937; padding: 2rem 1rem;">
-    <div style="max-width: 550px; margin: 0 auto; background: #fff; padding: 2rem; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08);">
+    <div class="form-card" style="max-width: 550px; margin: 0 auto; background: #fff; padding: 2rem; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08);">
         <h1 style="margin-top: 0; font-size: 1.5rem;">Agregar nuevo ítem al catálogo</h1>
         <form method="POST" action="{{ url_for('nuevo_item') }}" style="display: flex; flex-direction: column; gap: 1rem;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div>
                 <label for="titulo" style="display: block; font-weight: 600; margin-bottom: 0.35rem;">Título *</label>
                 <input id="titulo" type="text" name="titulo" required style="width: 100%; padding: 0.6rem; border: 1px solid #d1d5db; border-radius: 6px; box-sizing: border-box;">

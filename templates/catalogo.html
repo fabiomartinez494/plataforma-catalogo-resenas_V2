@@ -6,16 +6,48 @@
     <title>Catálogo</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
-        body { background-color: #f4f6f8; color: #1f2937; padding: 2rem 1rem; }
-        .contenedor { max-width: 1100px; margin: 0 auto; }
-        header { margin-bottom: 2rem; text-align: center; }
-        header h1 { font-size: 2rem; margin-bottom: 0.5rem; }
-        header p { color: #6b7280; }
+        body { background-color: #f4f6f8; color: #1f2937; padding: 2.5rem 1.25rem; }
+        .contenedor { max-width: 1280px; margin: 0 auto; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; margin-bottom: 2rem; }
+        .page-brand h1 { font-size: 2.35rem; margin-bottom: 0.5rem; }
+        .page-brand p { color: #6b7280; }
+        .header-actions { display: flex; align-items: center; gap: 0.65rem; }
+        .settings-trigger {
+            display: inline-flex; align-items: center; gap: 0.55rem; padding: 0.65rem 0.9rem;
+            border: 1px solid #d1d5db; border-radius: 999px; background: #fff; color: #1f2937;
+            font-size: 0.95rem; font-weight: 650; cursor: pointer;
+        }
+        .settings-trigger .gear { font-size: 1.25rem; line-height: 1; }
+        .account-menu { position: relative; }
+        .account-menu summary { list-style: none; cursor: pointer; }
+        .account-menu summary::-webkit-details-marker { display: none; }
+        .avatar {
+            display: inline-flex; align-items: center; justify-content: center; overflow: hidden;
+            width: 46px; height: 46px; border: 2px solid #fff; border-radius: 50%;
+            background: #1d4ed8; color: #fff; font-size: 1.15rem; font-weight: 750;
+            box-shadow: 0 0 0 1px #cbd5e1;
+        }
+        .avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .account-panel {
+            position: absolute; z-index: 20; top: calc(100% + 0.65rem); right: 0;
+            width: min(320px, calc(100vw - 2rem)); padding: 1rem; background: #fff;
+            border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 12px 30px rgba(15,23,42,0.16);
+        }
+        .account-name { padding: 0.25rem 0.25rem 0.75rem; font-weight: 700; }
+        .account-panel > a { display: block; padding: 0.6rem 0.4rem; color: #1f2937; text-decoration: none; border-radius: 7px; }
+        .account-panel > a:hover { background: #f3f4f6; }
+        .avatar-upload { padding-top: 0.75rem; border-top: 1px solid #e5e7eb; }
+        .avatar-upload label { display: block; margin-bottom: 0.4rem; font-size: 0.85rem; font-weight: 650; }
+        .avatar-upload input { width: 100%; font-size: 0.82rem; }
+        .avatar-upload button, .settings-save {
+            margin-top: 0.6rem; padding: 0.55rem 0.8rem; border: 0; border-radius: 7px;
+            background: #2563eb; color: #fff; font-weight: 650; cursor: pointer;
+        }
 
         .grid-catalogo {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 1.5rem;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.75rem;
         }
 
         .card {
@@ -28,8 +60,9 @@
             transition: transform 0.2s ease;
         }
         .card:hover { transform: translateY(-4px); }
-        .card img { width: 100%; height: 200px; object-fit: contain; background: #111827; padding: 0.5rem; }
-        .card-body { padding: 1.25rem; display: flex; flex-direction: column; flex-grow: 1; }
+        .card-image { position: relative; }
+        .card-image img { display: block; width: 100%; height: 240px; object-fit: contain; background: #111827; padding: 0.5rem; }
+        .card-body { padding: 1.4rem; display: flex; flex-direction: column; flex-grow: 1; }
         .badge {
             align-self: flex-start;
             background: #e0e7ff;
@@ -42,6 +75,17 @@
         }
         .card-title { font-size: 1.2rem; margin-bottom: 0.5rem; }
         .card-desc { font-size: 0.92rem; color: #4b5563; line-height: 1.4; flex-grow: 1; margin-bottom: 1.25rem; }
+        .card-rating { color: #a16207; font-weight: 700; margin: 0.4rem 0 0.2rem; }
+        .card-community { color: #6b7280; font-size: 0.88rem; margin-bottom: 0.8rem; }
+        .card-favorite-form { position: absolute; top: 0.85rem; right: 0.85rem; margin: 0; }
+        .favorite-toggle {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 46px; height: 46px; border: 1px solid #e5e7eb; border-radius: 50%;
+            background: #fff; color: #6b7280; font-size: 1.65rem; line-height: 1;
+            text-decoration: none; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        .favorite-toggle:hover, .favorite-toggle:focus-visible { color: #b45309; outline: 2px solid #f59e0b; }
+        .favorite-toggle.is-favorite { color: #b45309; background: #fef3c7; }
         .btn-detalle {
             display: block;
             text-align: center;
@@ -54,34 +98,267 @@
         }
         .btn-detalle:hover { background: #1d4ed8; }
         .vacio { text-align: center; padding: 3rem; background: #fff; border-radius: 10px; color: #6b7280; }
+        .category-section + .category-section { margin-top: 2.5rem; }
+        .category-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 1rem; }
+        .category-heading h2 { font-size: 1.5rem; }
+        .category-heading a { color: #2563eb; text-decoration: none; }
+        .featured-section { margin-bottom: 2.75rem; padding: 1.75rem; background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; box-shadow: 0 4px 16px rgba(15,23,42,0.05); }
+        .featured-heading { margin-bottom: 1.25rem; }
+        .featured-heading h2 { font-size: 1.75rem; margin-bottom: 0.35rem; }
+        .featured-heading p { color: #6b7280; }
+        .local-map-panel { margin-bottom: 1.5rem; padding: 1rem; border: 1px solid #e5e7eb; border-radius: 12px; background: #fff; }
+        .local-map-panel h2 { margin-bottom: 0.35rem; }
+        .local-map-panel p { margin-bottom: 0.75rem; color: #6b7280; }
+        #locales-map { height: 430px; border-radius: 9px; z-index: 0; }
+        .map-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 0.8rem; }
+        .map-actions button { padding: 0.6rem 0.9rem; border: 0; border-radius: 7px; background: #2563eb; color: #fff; font-weight: 650; cursor: pointer; }
+        .map-status { min-height: 1.3rem; margin: 0 !important; }
+        .image-credit { color: #2563eb; font-size: 0.82rem; margin-bottom: 0.75rem; }
+        .settings-dialog {
+            width: min(620px, calc(100vw - 2rem)); max-height: min(86vh, 760px); margin: auto;
+            padding: 1.5rem; border: 1px solid #e5e7eb; border-radius: 16px;
+            color: #1f2937; background: #fff; box-shadow: 0 24px 70px rgba(15,23,42,0.25);
+        }
+        .settings-dialog::backdrop { background: rgba(15,23,42,0.55); backdrop-filter: blur(3px); }
+        .settings-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1rem; }
+        .settings-header h2 { font-size: 1.55rem; }
+        .settings-header p, .settings-help { margin-top: 0.3rem; color: #6b7280; font-size: 0.9rem; }
+        .settings-close { border: 0; background: transparent; color: inherit; font-size: 1.5rem; cursor: pointer; }
+        .settings-group { padding: 1rem 0; border-top: 1px solid #e5e7eb; }
+        .settings-group h3 { margin-bottom: 0.65rem; font-size: 1rem; }
+        .setting-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.45rem 0; }
+        .setting-row input[type="checkbox"] { width: 1.15rem; height: 1.15rem; accent-color: #2563eb; }
+        .setting-row select { padding: 0.45rem 0.6rem; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; color: inherit; }
+        .category-preferences { display: flex; flex-wrap: wrap; gap: 0.65rem 1rem; }
+        .category-preferences label { display: inline-flex; align-items: center; gap: 0.4rem; }
+        .settings-link { color: #2563eb; font-weight: 650; text-decoration: none; }
+        .settings-actions { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 0.75rem; }
+        .settings-reset { border: 0; background: transparent; color: #4b5563; text-decoration: underline; cursor: pointer; }
+        .settings-status { min-height: 1.2rem; margin-top: 0.7rem; color: #166534; font-size: 0.9rem; }
+        html[data-font-scale="large"] { font-size: 112.5%; }
+        html[data-font-scale="larger"] { font-size: 125%; }
+        html[data-high-contrast="true"] body { color: #000; background: #fff; }
+        html[data-high-contrast="true"] .card,
+        html[data-high-contrast="true"] .featured-section,
+        html[data-high-contrast="true"] .account-panel { border: 2px solid #111; }
+        html[data-reduce-motion="true"] *,
+        html[data-reduce-motion="true"] *::before,
+        html[data-reduce-motion="true"] *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+        html[data-theme="dark"] body { color: #e5e7eb; background: #0b1220; }
+        html[data-theme="dark"] .card,
+        html[data-theme="dark"] .featured-section,
+        html[data-theme="dark"] .account-panel,
+        html[data-theme="dark"] .settings-dialog,
+        html[data-theme="dark"] .catalog-filter { color: #e5e7eb; background: #111827 !important; border-color: #374151; }
+        html[data-theme="dark"] .card-title,
+        html[data-theme="dark"] .account-panel > a { color: #f3f4f6; }
+        html[data-theme="dark"] .card-desc,
+        html[data-theme="dark"] .card-community,
+        html[data-theme="dark"] .featured-heading p,
+        html[data-theme="dark"] .page-brand p { color: #cbd5e1; }
+        html[data-theme="dark"] .settings-trigger,
+        html[data-theme="dark"] .setting-row select { color: #e5e7eb; background: #1f2937; border-color: #4b5563; }
+        html[data-theme="dark"] .settings-group,
+        html[data-theme="dark"] .avatar-upload { border-color: #374151; }
+        html[data-theme="dark"] .settings-header p,
+        html[data-theme="dark"] .settings-help { color: #cbd5e1; }
+        html[data-theme="dark"] .local-map-panel { color: #e5e7eb; background: #111827; border-color: #374151; }
+        html[data-theme="dark"] .local-map-panel p { color: #cbd5e1; }
+        @media (max-width: 700px) {
+            body { padding: 1.25rem 0.85rem; }
+            .page-header { align-items: flex-start; }
+            .page-brand h1 { font-size: 1.7rem; }
+            .settings-trigger { width: 46px; height: 46px; justify-content: center; padding: 0; }
+            .settings-trigger .settings-label { display: none; }
+            .grid-catalogo { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+            .featured-section { padding: 1rem; }
+        }
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/preferences.css', v=2) }}">
+    <script src="{{ url_for('static', filename='js/preferences.js') }}" defer></script>
+    {% if categoria_sel == 'Locales' %}
+        <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+            integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+            crossorigin=""
+        >
+        <script
+            src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+            crossorigin=""
+            defer
+        ></script>
+        <script src="{{ url_for('static', filename='js/mapa-locales.js', v=1) }}" defer></script>
+    {% endif %}
+    {% macro render_cards(items, show_favorite_counts=false) %}
+        <div class="grid-catalogo">
+            {% for item in items %}
+                <article class="card" data-category="{{ item['categoria'] }}">
+                    <div class="card-image">
+                        <img src="{{ item['imagen_url'] }}" alt="{{ item['titulo'] }}">
+                        {% if session.get('id_usuario') %}
+                            <form class="card-favorite-form" action="{{ url_for('toggle_favorito', id_item=item['id_item']) }}" method="POST">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button
+                                    class="favorite-toggle{% if item['id_item'] in favoritos_ids %} is-favorite{% endif %}"
+                                    type="submit"
+                                    aria-label="{% if item['id_item'] in favoritos_ids %}Quitar{% else %}Agregar{% endif %} {{ item['titulo'] }} {% if item['id_item'] in favoritos_ids %}de{% else %}a{% endif %} favoritos"
+                                    aria-pressed="{{ 'true' if item['id_item'] in favoritos_ids else 'false' }}"
+                                    title="{% if item['id_item'] in favoritos_ids %}Quitar de favoritos{% else %}Agregar a favoritos{% endif %}"
+                                >{{ '★' if item['id_item'] in favoritos_ids else '☆' }}</button>
+                            </form>
+                        {% else %}
+                            <a
+                                class="favorite-toggle"
+                                href="{{ url_for('login', next=request.full_path.rstrip('?')) }}"
+                                aria-label="Inicia sesión para guardar {{ item['titulo'] }} en favoritos"
+                                title="Inicia sesión para guardar en favoritos"
+                            >☆</a>
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        {% if item['imagen_url'].startswith('https://commons.wikimedia.org/wiki/Special:FilePath/') %}
+                            {% set commons_page_url = item['imagen_url'].split('?')[0].replace('wiki/Special:FilePath/', 'wiki/File:') %}
+                            <a class="image-credit" href="{{ commons_page_url }}" target="_blank" rel="noopener noreferrer">Imagen: Wikimedia Commons (autor y licencia)</a>
+                        {% endif %}
+                        <span class="badge">{{ item['categoria'] }}</span>
+                        <h2 class="card-title">{{ item['titulo'] }}</h2>
+                        <div class="card-rating">
+                            {% if item['promedio'] > 0 %}
+                                ★ {{ '%g' % item['promedio'] }}/5
+                            {% else %}
+                                ☆ Sin valoraciones
+                            {% endif %}
+                        </div>
+                        <p class="card-community">
+                            {{ item['total_resenas'] }} reseñas
+                            {% if show_favorite_counts %} · {{ item['total_favoritos'] }} favoritos{% endif %}
+                        </p>
+                        <p class="card-desc">{{ item['descripcion'] }}</p>
+                        {% if item['ubicacion'] %}
+                            <p class="card-desc">{{ item['ubicacion'] }}</p>
+                        {% endif %}
+                        {% if item['latitud'] is not none and item['longitud'] is not none %}
+                            <a href="https://www.openstreetmap.org/?mlat={{ item['latitud'] }}&amp;mlon={{ item['longitud'] }}#map=17/{{ item['latitud'] }}/{{ item['longitud'] }}" target="_blank" rel="noopener noreferrer">Ver ubicación en OpenStreetMap</a>
+                        {% endif %}
+                        <a href="/item/{{ item['id_item'] }}" class="btn-detalle">Ver reseñas y calificar</a>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% endmacro %}
 </head>
 <body>
     <div class="contenedor">
-        <header>
-            <h1>Catálogo de Elementos</h1>
-            <p>Explora todos los registros disponibles sin necesidad de iniciar sesión</p>
-            {% if session.get('id_usuario') %}
-                <p>
-                    Conectado como <strong>{{ session.get('nombre_usuario') }}</strong> ·
-                    <a href="{{ url_for('perfil') }}">Mi perfil</a> ·
-                    <a href="{{ url_for('logout') }}">Cerrar sesión</a>
-                </p>
-            {% else %}
-                <p>
-                    <a href="{{ url_for('login') }}">Iniciar sesión</a> ·
-                    <a href="{{ url_for('registro') }}">Crear cuenta</a>
-                </p>
-            {% endif %}
-            {% if session.get('rol') == 'admin' %}
-                <a href="{{ url_for('nuevo_item') }}" style="display: inline-block; margin-top: 0.75rem; background: #16a34a; color: #fff; padding: 0.55rem 1rem; border-radius: 6px; text-decoration: none; font-weight: 600;">+ Agregar ítem</a>
-            {% endif %}
-            {% if session.get('id_usuario') %}
-                <a href="{{ url_for('perfil') }}" style="display: inline-block; margin-top: 0.75rem; margin-right: 0.5rem; background: #2563eb; color: #fff; padding: 0.55rem 1rem; border-radius: 6px; text-decoration: none; font-weight: 600;">Mi Perfil ({{ session.get('nombre_usuario') }})</a>
-            {% endif %}
+        <header class="page-header">
+            <div class="page-brand">
+                <h1>Catálogo de Elementos</h1>
+                <p>Descubre, guarda y reseña tus favoritos.</p>
+            </div>
+            <div class="header-actions">
+                <button class="settings-trigger" id="open-settings" type="button" aria-haspopup="dialog" aria-controls="settings-dialog">
+                    <span class="gear" aria-hidden="true">⚙</span>
+                    <span class="settings-label">Ajustes</span>
+                </button>
+                <details class="account-menu">
+                    <summary aria-label="Abrir menú de cuenta">
+                        <span class="avatar">
+                            {% if session.get('foto_perfil') %}
+                                <img src="{{ session.get('foto_perfil') }}" alt="">
+                            {% else %}
+                                {{ session.get('nombre_usuario', 'U')[:1]|upper if session.get('id_usuario') else '?' }}
+                            {% endif %}
+                        </span>
+                    </summary>
+                    <div class="account-panel">
+                        {% if session.get('id_usuario') %}
+                            <p class="account-name">{{ session.get('nombre_usuario') }}</p>
+                            <a href="{{ url_for('perfil') }}">Mi perfil y favoritos</a>
+                            {% if session.get('rol') == 'admin' %}
+                                <a href="{{ url_for('nuevo_item') }}">Agregar elemento</a>
+                                <a href="{{ url_for('items_archivados') }}">Elementos archivados</a>
+                            {% endif %}
+                            <form class="avatar-upload" action="{{ url_for('actualizar_foto_perfil') }}" method="POST" enctype="multipart/form-data">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <label for="profile-photo">Foto de perfil (JPG, PNG o WebP; máximo 2 MB)</label>
+                                <input id="profile-photo" name="foto" type="file" accept="image/jpeg,image/png,image/webp" required>
+                                <button type="submit">Guardar foto</button>
+                            </form>
+                            <form method="POST" action="{{ url_for('logout') }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="settings-link" style="border:0;background:transparent;padding:0.6rem 0.4rem;cursor:pointer;">Cerrar sesión</button>
+                            </form>
+                        {% else %}
+                            <p class="account-name">Estás navegando como visitante</p>
+                            <a href="{{ url_for('login') }}">Iniciar sesión</a>
+                            <a href="{{ url_for('registro') }}">Crear cuenta</a>
+                        {% endif %}
+                    </div>
+                </details>
+            </div>
         </header>
+
+        <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
+            <div class="settings-header">
+                <div>
+                    <h2 id="settings-title">Ajustes</h2>
+                    <p>Personaliza el catálogo para ti.</p>
+                </div>
+                <button class="settings-close" id="close-settings" type="button" aria-label="Cerrar ajustes">×</button>
+            </div>
+            <section class="settings-group" aria-labelledby="appearance-title">
+                <h3 id="appearance-title">Apariencia</h3>
+                <label class="setting-row" for="setting-dark-mode">
+                    <span>Modo oscuro</span>
+                    <input id="setting-dark-mode" type="checkbox">
+                </label>
+            </section>
+            <section class="settings-group" aria-labelledby="accessibility-title">
+                <h3 id="accessibility-title">Accesibilidad</h3>
+                <label class="setting-row" for="setting-font-size">
+                    <span>Tamaño del texto</span>
+                    <select id="setting-font-size">
+                        <option value="normal">Normal</option>
+                        <option value="large">Grande</option>
+                        <option value="larger">Muy grande</option>
+                    </select>
+                </label>
+                <label class="setting-row" for="setting-contrast">
+                    <span>Alto contraste</span>
+                    <input id="setting-contrast" type="checkbox">
+                </label>
+                <label class="setting-row" for="setting-reduced-motion">
+                    <span>Reducir animaciones</span>
+                    <input id="setting-reduced-motion" type="checkbox">
+                </label>
+            </section>
+            <section class="settings-group" aria-labelledby="preferences-title">
+                <h3 id="preferences-title">Preferencias del catálogo</h3>
+                <p class="settings-help">Elige qué secciones mostrar en la portada.</p>
+                <div class="category-preferences">
+                    {% for categoria in ['Videojuegos', 'Películas', 'Locales'] %}
+                        <label><input class="setting-category" type="checkbox" value="{{ categoria }}" checked> {{ categoria }}</label>
+                    {% endfor %}
+                </div>
+            </section>
+            <section class="settings-group" aria-labelledby="security-title">
+                <h3 id="security-title">Seguridad</h3>
+                {% if session.get('id_usuario') %}
+                    <a class="settings-link" href="{{ url_for('seguridad_cuenta') }}">Cambiar contraseña y revisar mi cuenta</a>
+                {% else %}
+                    <a class="settings-link" href="{{ url_for('login') }}">Inicia sesión para gestionar tu cuenta</a>
+                {% endif %}
+            </section>
+            <p class="settings-help">Estos ajustes visuales se guardan en este navegador.</p>
+            <div class="settings-actions">
+                <button class="settings-reset" id="reset-settings" type="button">Restablecer</button>
+                <button class="settings-save" id="save-settings" type="button">Guardar ajustes</button>
+            </div>
+            <p class="settings-status" id="settings-status" aria-live="polite"></p>
+        </dialog>
         
-        <form method="GET" action="{{ url_for('catalogo') }}" style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.5rem; background: #fff; padding: 1rem; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
+        <form class="catalog-filter" method="GET" action="{{ url_for('catalogo') }}" style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.5rem; background: #fff; padding: 1rem; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
             <input 
                 type="text" 
                 name="q" 
@@ -98,8 +375,13 @@
                 style="padding: 0.6rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; background: #fff;"
             >
                 <option value="">Todas las categorías</option>
-                {% for cat in categorias %}
+                {% for cat in ['Videojuegos', 'Películas', 'Locales'] %}
                     <option value="{{ cat }}" {% if cat == categoria_sel %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+                {% for cat in categorias %}
+                    {% if cat not in ['Videojuegos', 'Películas', 'Locales'] %}
+                        <option value="{{ cat }}" {% if cat == categoria_sel %}selected{% endif %}>{{ cat }}</option>
+                    {% endif %}
                 {% endfor %}
             </select>
 
@@ -120,32 +402,209 @@
             {% endif %}
         </form>
 
-        {% if items %}
-            <main class="grid-catalogo">
-                {% for item in items %}
-                    <article class="card">
-                        <img src="{{ item['imagen_url'] }}" alt="{{ item['titulo'] }}">
-                        <div class="card-body">
-                            <span class="badge">{{ item['categoria'] }}</span>
-                            <h2 class="card-title">{{ item['titulo'] }}</h2>
-                            <div class="promedio-estrellas" style="color: #f59e0b; font-weight: 600; font-size: 0.9rem; margin: 0.4rem 0;">
-                                {% if item['promedio'] > 0 %}
-                                    ★ {{ '%g' % item['promedio'] }}/5
-                                {% else %}
-                                    ☆ 0
-                                {% endif %}
-                            </div>
-                            <p class="card-desc">{{ item['descripcion'] }}</p>
-                            <a href="/item/{{ item['id_item'] }}" class="btn-detalle">Ver reseñas y calificar</a>
+        {% if categoria_sel == 'Locales' %}
+            <section class="local-map-panel" aria-labelledby="map-title">
+                <h2 id="map-title">Explorar locales en el mapa</h2>
+                <p>Los marcadores se cargan solo para el área visible. Acerca el mapa si aparecen demasiados resultados.</p>
+                <div
+                    id="locales-map"
+                    role="application"
+                    aria-label="Mapa interactivo de locales"
+                    data-api-url="{{ url_for('api_locales', q=busqueda) }}"
+                    data-query="{{ busqueda }}"
+                    data-west="{{ geo_bounds[0] if geo_bounds else '' }}"
+                    data-south="{{ geo_bounds[1] if geo_bounds else '' }}"
+                    data-east="{{ geo_bounds[2] if geo_bounds else '' }}"
+                    data-north="{{ geo_bounds[3] if geo_bounds else '' }}"
+                ></div>
+                <form class="map-actions" method="GET" action="{{ url_for('catalogo') }}" id="map-area-filter">
+                    <input type="hidden" name="categoria" value="Locales">
+                    <input type="hidden" name="q" value="{{ busqueda }}">
+                    <input type="hidden" name="west">
+                    <input type="hidden" name="south">
+                    <input type="hidden" name="east">
+                    <input type="hidden" name="north">
+                    <button type="submit">Filtrar catálogo por esta zona</button>
+                    <p class="map-status" id="map-status" role="status" aria-live="polite"></p>
+                    {% if geo_bounds %}
+                        <a href="{{ url_for('catalogo', categoria='Locales', q=busqueda) }}">Quitar filtro geográfico</a>
+                    {% endif %}
+                </form>
+            </section>
+        {% endif %}
+
+        {% if featured_items and not busqueda and not categoria_sel %}
+            <section class="featured-section" aria-labelledby="featured-title">
+                <div class="featured-heading">
+                    <h2 id="featured-title">Destacados de la comunidad</h2>
+                    <p>Ordenados por favoritos, cantidad de reseñas y valoración de usuarios.</p>
+                </div>
+                {{ render_cards(featured_items, true) }}
+            </section>
+        {% endif %}
+
+        {% if category_sections %}
+            <main>
+                {% for section in category_sections %}
+                    <section class="category-section" data-category="{{ section.category }}" aria-labelledby="category-{{ loop.index }}">
+                        <div class="category-heading">
+                            <h2 id="category-{{ loop.index }}">{{ section.category }}</h2>
+                            <a href="{{ url_for('catalogo', categoria=section['category']) }}">Ver todos ({{ section['total_items'] }})</a>
                         </div>
-                    </article>
+                        {{ render_cards(section['items']) }}
+                    </section>
                 {% endfor %}
             </main>
+        {% elif items %}
+            <main>{{ render_cards(items) }}</main>
         {% else %}
             <div class="vacio">
                 <p>No hay ítems registrados en el catálogo actualmente.</p>
             </div>
         {% endif %}
+        {% if not category_sections and total_pages > 1 %}
+            <nav aria-label="Paginación del catálogo" style="display: flex; justify-content: center; gap: 1rem; align-items: center; margin-top: 1.5rem;">
+                {% if page > 1 %}
+                    <a href="{{ url_for('catalogo', q=busqueda, categoria=categoria_sel, page=page - 1, **geo_query) }}">Anterior</a>
+                {% endif %}
+                <span>Página {{ page }} de {{ total_pages }} ({{ total_items }} ítems)</span>
+                {% if page < total_pages %}
+                    <a href="{{ url_for('catalogo', q=busqueda, categoria=categoria_sel, page=page + 1, **geo_query) }}">Siguiente</a>
+                {% endif %}
+            </nav>
+        {% endif %}
+        {% with mensajes = get_flashed_messages(with_categories=true) %}
+            {% if mensajes %}
+                <div role="status" style="margin-top: 1rem;">
+                    {% for categoria_mensaje, mensaje in mensajes %}
+                        <p class="{{ categoria_mensaje }}">{{ mensaje }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        <footer style="margin-top: 2rem; padding: 1rem 0; border-top: 1px solid #d1d5db; color: #4b5563; font-size: 0.85rem;">
+            <a href="https://www.themoviedb.org/about/logos-attribution" target="_blank" rel="noopener noreferrer">
+                <img
+                    src="https://www.themoviedb.org/assets/v4/logos/v2/blue_long_2-9665a76b1ae401a510ec1e0ca40ddcb3b0cfe45f1d51b77a308fea0845885648.svg"
+                    alt="The Movie Database (TMDB)"
+                    style="width: 150px; height: auto;"
+                >
+            </a>
+            <p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+            <p>Video game data provided by <a href="https://www.igdb.com/" target="_blank" rel="noopener noreferrer">IGDB</a>.</p>
+            <p>Local data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> (ODbL).</p>
+        </footer>
     </div>
+    <script>
+        (() => {
+            const storageKey = "catalogo-ui-settings-v1";
+            const defaults = {
+                theme: "light",
+                fontSize: "normal",
+                highContrast: false,
+                reduceMotion: false,
+                categories: ["Videojuegos", "Películas", "Locales"]
+            };
+            const validCategories = defaults.categories;
+            const validFontSizes = ["normal", "large", "larger"];
+            let preferences = { ...defaults, categories: [...defaults.categories] };
+            const saved = localStorage.getItem(storageKey);
+
+            if (saved) {
+                try {
+                    const value = JSON.parse(saved);
+                    const parsed = value && typeof value === "object" && !Array.isArray(value)
+                        ? value
+                        : {};
+                    preferences = {
+                        ...preferences,
+                        theme: parsed.theme === "dark" ? "dark" : "light",
+                        fontSize: validFontSizes.includes(parsed.fontSize) ? parsed.fontSize : "normal",
+                        highContrast: parsed.highContrast === true,
+                        reduceMotion: parsed.reduceMotion === true,
+                        categories: Array.isArray(parsed.categories)
+                            ? parsed.categories.filter(category => validCategories.includes(category))
+                            : [...defaults.categories]
+                    };
+                    if (preferences.categories.length === 0) {
+                        preferences.categories = [...defaults.categories];
+                    }
+                } catch (error) {
+                    if (!(error instanceof SyntaxError)) {
+                        throw error;
+                    }
+                    localStorage.removeItem(storageKey);
+                }
+            }
+
+            const dialog = document.getElementById("settings-dialog");
+            const status = document.getElementById("settings-status");
+
+            function applyPreferences() {
+                const root = document.documentElement;
+                root.dataset.theme = preferences.theme;
+                root.dataset.fontScale = preferences.fontSize;
+                root.dataset.highContrast = String(preferences.highContrast);
+                root.dataset.reduceMotion = String(preferences.reduceMotion);
+                document.querySelectorAll(".category-section").forEach(section => {
+                    section.hidden = !preferences.categories.includes(section.dataset.category);
+                });
+                const featuredSection = document.querySelector(".featured-section");
+                if (featuredSection) {
+                    const featuredCards = featuredSection.querySelectorAll(".card");
+                    featuredCards.forEach(card => {
+                        card.hidden = !preferences.categories.includes(card.dataset.category);
+                    });
+                    featuredSection.hidden = ![...featuredCards].some(card => !card.hidden);
+                }
+            }
+
+            function syncControls() {
+                document.getElementById("setting-dark-mode").checked = preferences.theme === "dark";
+                document.getElementById("setting-font-size").value = preferences.fontSize;
+                document.getElementById("setting-contrast").checked = preferences.highContrast;
+                document.getElementById("setting-reduced-motion").checked = preferences.reduceMotion;
+                document.querySelectorAll(".setting-category").forEach(input => {
+                    input.checked = preferences.categories.includes(input.value);
+                });
+            }
+
+            document.getElementById("open-settings").addEventListener("click", () => dialog.showModal());
+            document.getElementById("close-settings").addEventListener("click", () => dialog.close());
+            dialog.addEventListener("click", event => {
+                if (event.target === dialog) {
+                    dialog.close();
+                }
+            });
+            document.getElementById("save-settings").addEventListener("click", () => {
+                const categories = [...document.querySelectorAll(".setting-category:checked")]
+                    .map(input => input.value);
+                if (categories.length === 0) {
+                    status.textContent = "Selecciona al menos una sección del catálogo.";
+                    return;
+                }
+                preferences = {
+                    theme: document.getElementById("setting-dark-mode").checked ? "dark" : "light",
+                    fontSize: document.getElementById("setting-font-size").value,
+                    highContrast: document.getElementById("setting-contrast").checked,
+                    reduceMotion: document.getElementById("setting-reduced-motion").checked,
+                    categories
+                };
+                localStorage.setItem(storageKey, JSON.stringify(preferences));
+                applyPreferences();
+                status.textContent = "Ajustes guardados en este navegador.";
+            });
+            document.getElementById("reset-settings").addEventListener("click", () => {
+                localStorage.removeItem(storageKey);
+                preferences = { ...defaults, categories: [...defaults.categories] };
+                syncControls();
+                applyPreferences();
+                status.textContent = "Se restauraron los ajustes iniciales.";
+            });
+
+            syncControls();
+            applyPreferences();
+        })();
+    </script>
 </body>
 </html>

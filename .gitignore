@@ -3,3 +3,5 @@ __pycache__/
 *.pyc
 .env
 catalogo.db
+static/uploads/avatars/
+/backups/
