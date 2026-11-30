@@ -1,5 +1,5 @@
 <!-- Ver con vista previa usando Ctrl + Shift + V -->
-# Plataforma de Catálogo y Reseñas (Sprint 1)
+# Plataforma de Catálogo y Reseñas
 
 Aplicación web desarrollada en **Python + Flask** con base de datos **SQLite** para la visualización de ítems (videojuegos, películas y locales) y gestión de reseñas.
 
