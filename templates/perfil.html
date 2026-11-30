@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Perfil - Catálogo</title>
+</head>
+<body style="font-family: system-ui, sans-serif; background: #f4f6f8; color: #1f2937; margin: 0; padding: 2rem 1rem;">
+    <div style="max-width: 800px; margin: 0 auto;">
+        <a href="{{ url_for('catalogo') }}" style="display: inline-block; margin-bottom: 1rem; color: #2563eb; text-decoration: none; font-weight: 500;">← Volver al catálogo</a>
+
+        <section style="background: #fff; padding: 1.5rem 2rem; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); margin-bottom: 1.5rem;">
+            <h1 style="margin: 0 0 1rem 0; font-size: 1.6rem;">Mi Perfil</h1>
+            {% if usuario %}
+                <p style="margin: 0.35rem 0;"><strong>Nombre:</strong> {{ usuario['nombre'] }}</p>
+                <p style="margin: 0.35rem 0;"><strong>Correo:</strong> {{ usuario['correo'] }}</p>
+                <p style="margin: 0.35rem 0;"><strong>Rol:</strong> {{ usuario['rol'] }}</p>
+            {% else %}
+                <p style="margin: 0.35rem 0;"><strong>Usuario:</strong> {{ session.get('nombre_usuario') }}</p>
+            {% endif %}
+        </section>
+
+        <section style="background: #fff; padding: 1.5rem 2rem; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); margin-bottom: 1.5rem;">
+            <h2 style="margin: 0 0 1rem 0; font-size: 1.25rem;">Mis Favoritos ({{ mis_favoritos|length }})</h2>
+            {% if mis_favoritos %}
+                <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                    {% for fav in mis_favoritos %}
+                        <div style="border: 1px solid #e5e7eb; border-radius: 8px; padding: 0.85rem 1rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem;">
+                            <div>
+                                <a href="{{ url_for('detalle_item', id_item=fav['id_item']) }}" style="font-weight: 700; color: #111827; text-decoration: none;">
+                                    {{ fav['titulo'] }}
+                                </a>
+                                <span style="display: block; font-size: 0.85rem; color: #6b7280;">{{ fav['categoria'] }}</span>
+                            </div>
+                            <form action="{{ url_for('toggle_favorito', id_item=fav['id_item']) }}" method="POST" style="margin: 0;">
+                                <button type="submit" style="background: none; border: 1px solid #ef4444; color: #dc2626; padding: 0.3rem 0.65rem; border-radius: 5px; font-size: 0.85rem; cursor: pointer;">
+                                    Quitar
+                                </button>
+                            </form>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p style="color: #6b7280; margin: 0;">Aún no has guardado elementos en tus favoritos.</p>
+            {% endif %}
+        </section>
+
+        <section style="background: #fff; padding: 1.5rem 2rem; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.06);">
+            <h2 style="margin: 0 0 1rem 0; font-size: 1.25rem;">Mis Reseñas ({{ mis_resenas|length }})</h2>
+            {% if mis_resenas %}
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    {% for resena in mis_resenas %}
+                        <article style="border: 1px solid #e5e7eb; border-radius: 8px; padding: 1rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.5rem;">
+                                <a href="{{ url_for('detalle_item', id_item=resena['id_item']) }}" style="font-weight: 700; color: #111827; text-decoration: none; font-size: 1.05rem;">
+                                    {{ resena['item_titulo'] }}
+                                </a>
+                                <span style="font-size: 0.85rem; color: #6b7280;">{{ resena['item_categoria'] }} · {{ resena['fecha'] }}</span>
+                            </div>
+                            <div style="color: #f59e0b; margin: 0.35rem 0;">
+                                {{ '★' * resena['calificacion'] }}{{ '☆' * (5 - resena['calificacion']) }}
+                            </div>
+                            <p style="margin: 0.4rem 0 0.6rem 0;">{{ resena['comentario'] }}</p>
+                            <div style="display: flex; gap: 0.75rem; font-size: 0.9rem;">
+                                <a href="{{ url_for('detalle_item', id_item=resena['id_item']) }}" style="color: #2563eb; text-decoration: none;">Ver ítem</a>
+                                <a href="{{ url_for('editar_resena', id_resena=resena['id_resena']) }}" style="color: #4b5563; text-decoration: none;">Editar reseña</a>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p style="color: #6b7280; margin: 0;">Aún no has publicado ninguna reseña.</p>
+            {% endif %}
+        </section>
+    </div>
+</body>
+</html>

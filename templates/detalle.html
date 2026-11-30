@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ item['titulo'] }} - Detalle y Reseñas</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+        body { background-color: #f4f6f8; color: #1f2937; padding: 2rem 1rem; }
+        .contenedor { max-width: 850px; margin: 0 auto; }
+        .barra-superior { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        .volver { color: #2563eb; text-decoration: none; font-weight: 500; }
+        .volver:hover { text-decoration: underline; }
+        .estado-sesion { font-size: 0.9rem; background: #fff; padding: 0.5rem 0.9rem; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+        .estado-sesion a { color: #2563eb; font-weight: 600; text-decoration: none; margin-left: 0.5rem; }
+
+        .item-header {
+            background: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            margin-bottom: 2rem;
+        }
+        .item-header img { width: 100%; height: 260px; object-fit: contain; background: #111827; padding: 0.5rem; }
+        .item-info { padding: 1.5rem; display: flex; flex-direction: column; justify-content: center; }
+        .badge { align-self: flex-start; background: #e0e7ff; color: #3730a3; font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.6rem; border-radius: 999px; margin-bottom: 0.75rem; }
+        .item-info h1 { font-size: 1.8rem; margin-bottom: 0.75rem; }
+        .item-info p { color: #4b5563; line-height: 1.5; }
+
+        .seccion { background: #fff; padding: 1.5rem; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 1.5rem; }
+        .seccion h2 { font-size: 1.25rem; margin-bottom: 1rem; border-bottom: 1px solid #e5e7eb; padding-bottom: 0.5rem; }
+
+        .form-grupo { margin-bottom: 1rem; }
+        .form-grupo label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.35rem; }
+        .form-grupo select, .form-grupo textarea {
+            width: 100%; padding: 0.6rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem;
+        }
+        .btn-enviar { background: #2563eb; color: #fff; border: none; padding: 0.7rem 1.25rem; border-radius: 6px; font-weight: 600; cursor: pointer; }
+        .btn-enviar:hover { background: #1d4ed8; }
+        .aviso-login { background: #fef3c7; color: #92400e; padding: 1rem; border-radius: 8px; border: 1px solid #fde68a; }
+
+        .resena-card { border-bottom: 1px solid #f3f4f6; padding: 1rem 0; }
+        .resena-card:last-child { border-bottom: none; }
+        .resena-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; }
+        .resena-autor { font-weight: 600; }
+        .resena-fecha { font-size: 0.8rem; color: #9ca3af; }
+        .estrellas { color: #f59e0b; font-weight: bold; margin-bottom: 0.4rem; }
+        .sin-resenas { color: #6b7280; text-align: center; padding: 1.5rem 0; }
+
+        .btn-eliminar {
+            background: #dc2626;
+            color: #fff;
+            border: none;
+            padding: 0.35rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 0.6rem;
+        }
+        .btn-eliminar:hover {
+            background: #b91c1c;
+        }
+    </style>
+</head>
+<body>
+    <div class="contenedor">
+        <div class="barra-superior">
+            <a href="/catalogo" class="volver">&larr; Volver al catálogo</a>
+            <div class="estado-sesion">
+                {% if session.get('id_usuario') %}
+                    Conectado como <strong>{{ session['nombre_usuario'] }}</strong>
+                    <a href="{{ url_for('logout') }}">(Cerrar sesión)</a>
+                {% else %}
+                    Modo visitante
+                    <a href="{{ url_for('login') }}">Iniciar sesión</a>
+                    <a href="{{ url_for('registro') }}">Crear cuenta</a>
+                    <a href="/simular-login">(Demo usuario)</a>
+                    <a href="/simular-admin">(Demo admin)</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <section class="item-header">
+            <img src="{{ item['imagen_url'] }}" alt="{{ item['titulo'] }}">
+            <div class="item-info">
+                <span class="badge">{{ item['categoria'] }}</span>
+                <h1>{{ item['titulo'] }}</h1>
+                <p>{{ item['descripcion'] }}</p>
+                {% if session.get('id_usuario') %}
+                    <form action="{{ url_for('toggle_favorito', id_item=item['id_item']) }}" method="POST" style="margin-top: 0.85rem;">
+                        {% if es_favorito %}
+                            <button type="submit" style="background: #fef3c7; border: 1px solid #f59e0b; color: #b45309; padding: 0.45rem 0.9rem; border-radius: 6px; font-weight: 600; cursor: pointer;">
+                                ★ En favoritos (Quitar)
+                            </button>
+                        {% else %}
+                            <button type="submit" style="background: #f3f4f6; border: 1px solid #d1d5db; color: #374151; padding: 0.45rem 0.9rem; border-radius: 6px; font-weight: 600; cursor: pointer;">
+                                ☆ Guardar en favoritos
+                            </button>
+                        {% endif %}
+                    </form>
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="seccion">
+            <h2>Escribir una reseña</h2>
+            {% if session.get('id_usuario') %}
+                <form action="/item/{{ item['id_item'] }}/resenar" method="POST">
+                    <div class="form-grupo">
+                        <label for="calificacion">Calificación (1 a 5 estrellas)</label>
+                        <select id="calificacion" name="calificacion" required>
+                            <option value="5">★★★★★ (5 - Excelente)</option>
+                            <option value="4">★★★★☆ (4 - Muy bueno)</option>
+                            <option value="3">★★★☆☆ (3 - Regular)</option>
+                            <option value="2">★★☆☆☆ (2 - Malo)</option>
+                            <option value="1">★☆☆☆☆ (1 - Muy malo)</option>
+                        </select>
+                    </div>
+                    <div class="form-grupo">
+                        <label for="comentario">Tu comentario</label>
+                        <textarea id="comentario" name="comentario" rows="3" placeholder="Comparte tu experiencia..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn-enviar">Publicar reseña</button>
+                </form>
+            {% else %}
+                <div class="aviso-login">
+                    Debes iniciar sesión para poder calificar y escribir una reseña sobre este elemento.
+                </div>
+            {% endif %}
+        </section>
+
+        <section class="seccion">
+            <h2>Reseñas de usuarios ({{ resenas|length }})</h2>
+            {% if resenas %}
+                {% for resena in resenas %}
+                    <article class="resena-card">
+                        {% if session.get('rol') == 'admin' and resena['reportada'] == 1 %}
+                            <div style="background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; padding: 0.35rem 0.65rem; border-radius: 5px; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.5rem; display: inline-block;">
+                                ⚠ Reseña reportada por un usuario
+                            </div>
+                        {% endif %}
+                        <div class="resena-top">
+                            <span class="resena-autor">{{ resena['autor'] }}</span>
+                            <span class="resena-fecha">{{ resena['fecha'] }}</span>
+                        </div>
+                        <div class="estrellas">
+                            {{ '★' * resena['calificacion'] }}{{ '☆' * (5 - resena['calificacion']) }}
+                        </div>
+                        <p>{{ resena['comentario'] }}</p>
+                        {% if session.get('id_usuario') == resena['id_usuario'] or session.get('rol') == 'admin' %}
+                            <div style="display: flex; gap: 0.75rem; align-items: center; margin-top: 0.5rem;">
+                                {% if session.get('id_usuario') == resena['id_usuario'] %}
+                                    <a href="{{ url_for('editar_resena', id_resena=resena['id_resena']) }}" style="font-size: 0.9rem;">Editar</a>
+                                {% endif %}
+                                <form action="{{ url_for('eliminar_resena', id_item=item['id_item'], id_resena=resena['id_resena']) }}"
+                                    method="POST"
+                                    onsubmit="return confirm('¿Seguro que deseas eliminar esta reseña? Esta acción no se puede deshacer.');"
+                                    style="margin: 0;">
+                                    <button type="submit" class="btn-eliminar">
+                                        {% if session.get('rol') == 'admin' and session.get('id_usuario') != resena['id_usuario'] %}
+                                            Eliminar (Moderar)
+                                        {% else %}
+                                            Eliminar
+                                        {% endif %}
+                                    </button>
+                                </form>
+                            </div>
+                        {% endif %}
+                        {% if session.get('id_usuario') and session.get('id_usuario') != resena['id_usuario'] and session.get('rol') != 'admin' %}
+                            <div style="margin-top: 0.5rem;">
+                                {% if resena['reportada'] == 1 %}
+                                    <span style="font-size: 0.85rem; color: #b45309; font-weight: 500;">✓ Reportada para revisión</span>
+                                {% else %}
+                                    <form action="{{ url_for('reportar_resena', id_item=item['id_item'], id_resena=resena['id_resena']) }}"
+                                        method="POST"
+                                        onsubmit="return confirm('¿Deseas reportar esta reseña para revisión del administrador?');"
+                                        style="margin: 0;">
+                                        <button type="submit" style="background: none; border: 1px solid #d97706; color: #b45309; padding: 0.25rem 0.6rem; border-radius: 5px; font-size: 0.85rem; cursor: pointer;">
+                                            Reportar
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+
+                        {% if session.get('rol') == 'admin' and resena['reportada'] == 1 %}
+                            <form action="{{ url_for('descartar_reporte', id_item=item['id_item'], id_resena=resena['id_resena']) }}"
+                                method="POST"
+                                style="display: inline-block; margin-top: 0.4rem;">
+                                <button type="submit" style="background: #f3f4f6; border: 1px solid #d1d5db; color: #374151; padding: 0.25rem 0.6rem; border-radius: 5px; font-size: 0.85rem; cursor: pointer;">
+                                    Descartar reporte
+                                </button>
+                            </form>
+                        {% endif %}
+                                </article>
+                            {% endfor %}
+                        {% else %}
+                            <p class="sin-resenas">No hay valoraciones para este elemento todavía.</p>
+                        {% endif %}
+        </section>
+    </div>
+</body>
+</html>
